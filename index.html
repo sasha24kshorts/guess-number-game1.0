@@ -47,6 +47,10 @@
             transform: translateY(-2px);
             box-shadow: 0 5px 15px rgba(0,0,0,0.3);
         }
+        .btn-easy { background: linear-gradient(45deg, #4CAF50, #45a049); }
+        .btn-medium { background: linear-gradient(45deg, #FF9800, #F57C00); }
+        .btn-hard { background: linear-gradient(45deg, #f44336, #d32f2f); }
+        .btn-extreme { background: linear-gradient(45deg, #9C27B0, #7B1FA2); }
         input {
             padding: 15px;
             font-size: 16px;
@@ -65,6 +69,11 @@
             border-radius: 10px;
             background: rgba(255,255,255,0.2);
         }
+        .progress {
+            margin: 10px;
+            font-size: 16px;
+            color: yellow;
+        }
     </style>
 </head>
 <body>
@@ -72,20 +81,28 @@
         <!-- Главное меню -->
         <div id="mainMenu" class="screen">
             <h1>🎯 УГАДАЙ ЧИСЛО</h1>
-            <button class="btn" onclick="startGame()">🎮 НАЧАТЬ ИГРУ</button>
-            <button class="btn" onclick="showInstructions()">📖 ИНСТРУКЦИЯ</button>
+            <button class="btn" onclick="showScreen('difficultyMenu')">🎮 НАЧАТЬ ИГРУ</button>
+            <button class="btn" onclick="showScreen('instructions')">📖 ИНСТРУКЦИЯ</button>
             
             <div style="margin-top: 30px; opacity: 0.8;">
                 🎮 Бесплатная браузерная игра
             </div>
         </div>
+
+        <!-- Меню выбора сложности -->
+        <div id="difficultyMenu" class="screen">
+            <h1>🎯 ВЫБЕРИ УРОВЕНЬ</h1>
+            <button class="btn btn-easy" onclick="startGame('easy')">🟢 ЛЕГКИЙ</button>
+            <button class="btn btn-medium" onclick="startGame('medium')">🟡 СРЕДНИЙ</button>
+            <button class="btn btn-hard" onclick="startGame('hard')">🔴 СЛОЖНЫЙ</button>
+            <button class="btn btn-extreme" onclick="startGame('extreme')">💀 ЭКСТРИМ</button>
+            <button class="btn" onclick="showScreen('mainMenu')">🔙 НАЗАД</button>
+        </div>
         
         <!-- Экран игры -->
         <div id="game" class="screen">
-            <h1>🎮 УГАДАЙ ЧИСЛО</h1>
-            <div style="margin: 15px; font-size: 18px;">
-                Я загадал число от 1 до 100. Попробуй угадать!
-            </div>
+            <h1 id="gameTitle">🎮 УГАДАЙ ЧИСЛО</h1>
+            <div id="gameInfo" style="margin: 15px; font-size: 18px;"></div>
             
             <input type="number" id="guessInput" placeholder="Введи число" min="1" max="100">
             <br>
@@ -95,9 +112,8 @@
                 Введи число и нажми "Проверить"
             </div>
             
-            <div id="attempts" style="margin: 10px; font-size: 16px;">
-                Попытка: 0
-            </div>
+            <div id="progress" class="progress"></div>
+            <div id="attempts" style="margin: 10px; font-size: 16px;"></div>
             
             <button class="btn" onclick="showScreen('mainMenu')">🔙 В МЕНЮ</button>
         </div>
@@ -109,7 +125,11 @@
                 <p>🎯 <strong>Цель:</strong> Угадать число от 1 до 100</p>
                 <p>🔼 <strong>Подсказка "БОЛЬШЕ":</strong> Твоё число меньше загаданного</p>
                 <p>🔽 <strong>Подсказка "МЕНЬШЕ":</strong> Твоё число больше загаданного</p>
-                <p>🎮 <strong>У тебя бесконечные попытки!</strong></p>
+                <p>🎮 <strong>Уровни сложности:</strong></p>
+                <p>🟢 ЛЕГКИЙ - бесконечные попытки</p>
+                <p>🟡 СРЕДНИЙ - 15 попыток</p>
+                <p>🔴 СЛОЖНЫЙ - 7 попыток</p>
+                <p>💀 ЭКСТРИМ - 5 попыток</p>
             </div>
             <button class="btn" onclick="showScreen('mainMenu')">🔙 НАЗАД</button>
         </div>
@@ -118,6 +138,8 @@
     <script>
         let secretNumber = 0;
         let attempts = 0;
+        let maxAttempts = 0;
+        let difficulty = '';
 
         function showScreen(screenId) {
             document.querySelectorAll('.screen').forEach(screen => {
@@ -126,24 +148,47 @@
             document.getElementById(screenId).style.display = 'block';
         }
 
-        function startGame() {
+        function startGame(level) {
+            difficulty = level;
             secretNumber = Math.floor(Math.random() * 100) + 1;
             attempts = 0;
+            
+            // Настройки сложности
+            const difficulties = {
+                'easy': ['🟢 ЛЕГКИЙ УРОВЕНЬ', 0],
+                'medium': ['🟡 СРЕДНИЙ УРОВЕНЬ', 15],
+                'hard': ['🔴 СЛОЖНЫЙ УРОВЕНЬ', 7],
+                'extreme': ['💀 ЭКСТРИМ УРОВЕНЬ', 5]
+            };
+            
+            const [difficultyName, attemptsLimit] = difficulties[level];
+            maxAttempts = attemptsLimit;
+            
+            // Обновляем интерфейс
+            document.getElementById('gameTitle').textContent = difficultyName;
+            
+            let gameInfo = `🎯 Угадай число от 1 до 100<br>`;
+            if (maxAttempts > 0) {
+                gameInfo += `📊 Всего попыток: ${maxAttempts}`;
+            } else {
+                gameInfo += `📊 Попыток:♾️ БЕСКОНЕЧНО`;
+            }
+            document.getElementById('gameInfo').innerHTML = gameInfo;
+            
             document.getElementById('result').innerHTML = 'Введи число и нажми "Проверить"';
             document.getElementById('result').style.background = 'rgba(255,255,255,0.2)';
-            document.getElementById('attempts').textContent = 'Попытка: 0';
+            document.getElementById('progress').innerHTML = '';
+            document.getElementById('attempts').textContent = '';
             document.getElementById('guessInput').value = '';
+            
             showScreen('game');
-        }
-
-        function showInstructions() {
-            showScreen('instructions');
         }
 
         function checkGuess() {
             const guessInput = document.getElementById('guessInput');
             const guess = parseInt(guessInput.value);
             const resultElement = document.getElementById('result');
+            const progressElement = document.getElementById('progress');
             const attemptsElement = document.getElementById('attempts');
             
             if (isNaN(guess) || guess < 1 || guess > 100) {
@@ -153,6 +198,15 @@
             }
             
             attempts++;
+            
+            // Проверка на окончание попыток
+            if (maxAttempts > 0 && attempts >= maxAttempts && guess !== secretNumber) {
+                resultElement.innerHTML = `💀 ИГРА ОКОНЧЕНА!<br>Загаданное число: ${secretNumber}`;
+                resultElement.style.background = 'rgba(244, 67, 54, 0.3)';
+                attemptsElement.textContent = 'Попытки закончились!';
+                return;
+            }
+            
             attemptsElement.textContent = `Попытка: ${attempts}`;
             
             if (guess === secretNumber) {
@@ -164,6 +218,13 @@
             } else {
                 resultElement.innerHTML = `🔽 НУЖНО МЕНЬШЕ ЧИСЛО!<br>📋 Попробуй от 1 до ${guess - 1}`;
                 resultElement.style.background = 'rgba(255, 152, 0, 0.3)';
+            }
+            
+            // Обновляем прогресс-бар
+            if (maxAttempts > 0) {
+                const remaining = maxAttempts - attempts;
+                const progress = '█'.repeat(attempts) + '░'.repeat(remaining);
+                progressElement.innerHTML = `📊 [${progress}]<br>🔄 Осталось попыток: ${remaining}`;
             }
             
             guessInput.value = '';
