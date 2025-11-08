@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎯 Угадай Число - Игра</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: Arial; 
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            min-height: 100vh; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            color: white;
+            padding: 20px;
+        }
+        .container {
+            background: rgba(255,255,255,0.1);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        h1 { 
+            margin-bottom: 20px; 
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        .btn {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            margin: 10px;
+            border-radius: 50px;
+            cursor: pointer;
+            width: 200px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        input {
+            padding: 15px;
+            font-size: 16px;
+            margin: 10px;
+            border-radius: 10px;
+            border: none;
+            width: 200px;
+            text-align: center;
+        }
+        .screen { display: none; }
+        #mainMenu { display: block; }
+        .result {
+            margin: 20px;
+            font-size: 18px;
+            padding: 15px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Главное меню -->
+        <div id="mainMenu" class="screen">
+            <h1>🎯 УГАДАЙ ЧИСЛО</h1>
+            <button class="btn" onclick="startGame()">🎮 НАЧАТЬ ИГРУ</button>
+            <button class="btn" onclick="showInstructions()">📖 ИНСТРУКЦИЯ</button>
+            
+            <div style="margin-top: 30px; opacity: 0.8;">
+                🎮 Бесплатная браузерная игра
+            </div>
+        </div>
+        
+        <!-- Экран игры -->
+        <div id="game" class="screen">
+            <h1>🎮 УГАДАЙ ЧИСЛО</h1>
+            <div style="margin: 15px; font-size: 18px;">
+                Я загадал число от 1 до 100. Попробуй угадать!
+            </div>
+            
+            <input type="number" id="guessInput" placeholder="Введи число" min="1" max="100">
+            <br>
+            <button class="btn" onclick="checkGuess()">🎯 ПРОВЕРИТЬ</button>
+            
+            <div id="result" class="result">
+                Введи число и нажми "Проверить"
+            </div>
+            
+            <div id="attempts" style="margin: 10px; font-size: 16px;">
+                Попытка: 0
+            </div>
+            
+            <button class="btn" onclick="showScreen('mainMenu')">🔙 В МЕНЮ</button>
+        </div>
+
+        <!-- Инструкция -->
+        <div id="instructions" class="screen">
+            <h1>📖 КАК ИГРАТЬ?</h1>
+            <div style="text-align: left; background: rgba(255,255,255,0.1); padding: 20px; border-radius: 10px; margin: 20px 0;">
+                <p>🎯 <strong>Цель:</strong> Угадать число от 1 до 100</p>
+                <p>🔼 <strong>Подсказка "БОЛЬШЕ":</strong> Твоё число меньше загаданного</p>
+                <p>🔽 <strong>Подсказка "МЕНЬШЕ":</strong> Твоё число больше загаданного</p>
+                <p>🎮 <strong>У тебя бесконечные попытки!</strong></p>
+            </div>
+            <button class="btn" onclick="showScreen('mainMenu')">🔙 НАЗАД</button>
+        </div>
+    </div>
+
+    <script>
+        let secretNumber = 0;
+        let attempts = 0;
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.style.display = 'none';
+            });
+            document.getElementById(screenId).style.display = 'block';
+        }
+
+        function startGame() {
+            secretNumber = Math.floor(Math.random() * 100) + 1;
+            attempts = 0;
+            document.getElementById('result').innerHTML = 'Введи число и нажми "Проверить"';
+            document.getElementById('result').style.background = 'rgba(255,255,255,0.2)';
+            document.getElementById('attempts').textContent = 'Попытка: 0';
+            document.getElementById('guessInput').value = '';
+            showScreen('game');
+        }
+
+        function showInstructions() {
+            showScreen('instructions');
+        }
+
+        function checkGuess() {
+            const guessInput = document.getElementById('guessInput');
+            const guess = parseInt(guessInput.value);
+            const resultElement = document.getElementById('result');
+            const attemptsElement = document.getElementById('attempts');
+            
+            if (isNaN(guess) || guess < 1 || guess > 100) {
+                resultElement.innerHTML = '❌ Введи число от 1 до 100!';
+                resultElement.style.background = 'rgba(255, 0, 0, 0.3)';
+                return;
+            }
+            
+            attempts++;
+            attemptsElement.textContent = `Попытка: ${attempts}`;
+            
+            if (guess === secretNumber) {
+                resultElement.innerHTML = `🎉 ПОБЕДА! Ты угадал число ${secretNumber}!<br>🏆 Попыток: ${attempts}`;
+                resultElement.style.background = 'rgba(76, 175, 80, 0.3)';
+            } else if (guess < secretNumber) {
+                resultElement.innerHTML = `🔼 НУЖНО БОЛЬШЕ ЧИСЛО!<br>📋 Попробуй от ${guess + 1} до 100`;
+                resultElement.style.background = 'rgba(33, 150, 243, 0.3)';
+            } else {
+                resultElement.innerHTML = `🔽 НУЖНО МЕНЬШЕ ЧИСЛО!<br>📋 Попробуй от 1 до ${guess - 1}`;
+                resultElement.style.background = 'rgba(255, 152, 0, 0.3)';
+            }
+            
+            guessInput.value = '';
+            guessInput.focus();
+        }
+
+        // Обработка Enter
+        document.getElementById('guessInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkGuess();
+            }
+        });
+
+        // Показываем главное меню при загрузке
+        showScreen('mainMenu');
+    </script>
+</body>
+</html>
